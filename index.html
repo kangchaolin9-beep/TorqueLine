@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TorqueLine · 阶梯轴扭转</title>
+<link rel="icon" href="data:,"><link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><div class="row wrap">
+<svg viewBox="0 0 49 38" width="49" height="38" aria-hidden="true"><path d="M1 11h12V5h21v9h13v10H34v9H13v-6H1Z" fill="#1954b2"/><path d="M0 19h49" stroke="#fff" stroke-dasharray="5 3"/><circle cx="25" cy="19" r="7" fill="#1954b2" stroke="#fff" stroke-width="2"/></svg>
+<h1>TorqueLine</h1><span>阶梯轴扭转</span>
+<div class="row push export"><button id="svg">扭转图 SVG</button><button class="primary" id="csv">分段数据 CSV ↓</button></div>
+</div></header>
+<main class="wrap">
+<nav class="row"><span>典型工况</span>
+<button data-case="line">多级取力</button><button data-case="bridge">两端固定</button><button data-case="spring">弹性支座</button>
+<label class="push">约束形式 <select id="support"><option value="free">左固右自由</option><option value="fixed">两端固定</option><option value="spring">右端扭簧</option></select></label>
+<label id="springLabel" hidden>刚度 N·m/rad <input id="spring" type="number" min="1" max="100000000" step="any" required></label>
+</nav>
+<div role="alert" id="error" hidden></div>
+<div class="stats" id="stats"></div>
+<div class="plot" id="images">
+<article><div id="shaft"></div>
+<div class="row legend"><span>沿轴线向右为 +x，按右手定则取正。点击轴段查看截面。</span><button class="push link" id="max">定位最大 |τ|</button></div>
+</article>
+<aside><div id="section"></div>
+<div class="row probe"><label for="radius">内缘</label><input type="range" min="0" max="100" id="radius" value="100" aria-label="轴段测量半径"><span>外缘</span></div>
+</aside>
+</div>
+<section>
+<div class="row"><h2>轴段与外力矩</h2><button class="push" id="add">＋ 新增一段</button><button id="reset">恢复默认</button></div>
+<p>左端始终固定。M 施加在该段右端，正负号表示方向。轴段和载荷可以直接编辑，d = 0 表示实心轴。</p>
+<form id="editor"></form>
+<div id="feedback" class="row"></div>
+</section>
+<section>
+<div class="row"><h2 id="caseTitle">等面积空心轴对比</h2><button id="undo" class="push" disabled>撤回替换</button></div>
+<p id="explanation"></p><div id="options" class="scroll"></div>
+<p>只改变选中段的内外径，保持截面积、长度和材料不变。表中每一行均重新求解全轴。若外径超出输入范围则略去该行。结果仅反映名义纯扭转，不含薄壁失稳与轴肩应力集中。</p>
+</section>
+<details>
+<summary>计算方法与适用范围</summary>
+<p>外径 D、内径 d、长度 L 以 mm 输入，剪切模量 G 用 GPa，外力矩 M 用 N·m。截面极惯性矩 J = π(D⁴ − d⁴)/32，分段柔度 C = L/(GJ)，单位 rad/(N·m)。各段内扭矩等于其右侧所有外力矩与右支反扭矩之和。</p>
+<p>右端自由时，右支反扭矩为零。两端固定时，全轴扭转角之和为零。右端扭簧刚度为 K 时，弹簧反扭矩为右端转角乘以 −K。正扭矩在正截面产生正切应力。截面探针从内缘移动到外缘，空心区不计应力。</p>
+<p>线性弹性、小变形、圆截面等直轴段，忽略键槽、过渡圆角、翘曲、弯曲与扭转振动。阶梯处显示名义值。体积相同仅在材料密度相同的条件下对应等质量。未校核许用应力或疲劳寿命。</p>
+</details>
+</main>
+<script src="torsion.js"></script><script src="diagram.js"></script><script src="app.js"></script>
+</body></html>
