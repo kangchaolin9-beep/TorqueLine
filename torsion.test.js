@@ -42,6 +42,15 @@ test('an end spring and shaft form a parallel pair of torsional springs',()=>{
   near(r.right,-K*r.endAngle);near(r.left,-k*r.endAngle);
   near(r.springEnergy,.5*K*r.endAngle**2);
 });
+test('a pure restraint load is exactly local even at non-binary compliance',()=>{
+  const end={L:237,D:39,d:25,G:41,M:511};
+  for(const rows of [[end],[{...single,M:0},end]]){
+    const r=shaft(rows,'fixed');
+    assert.equal(r.right,-511);
+    for(const s of r.segments)assert.ok(s.T===0&&s.tau===0&&s.phi===0);
+    assert.equal(r.maxAngle,0);assert.equal(r.maxStress,0);
+  }
+});
 test('signed multi-station torques and work balance',()=>{
   for(const [key,m] of Object.entries(T.presets)){
     const r=T.solve(m);

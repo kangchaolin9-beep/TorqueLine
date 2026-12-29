@@ -50,13 +50,22 @@
       Q+=s.M;s.Q=Q;
       C+=s.compliance;phiFree+=Q*s.compliance;
     }
-    const right=support==='free'?0:-phiFree/(C+(support==='fixed'?0:1/spring));
-    const left=-Q-right;
+    // For a restrained shaft, evaluate Q_i + B in difference form.
+    // Directly summing two almost opposite torques can turn a pure support
+    // load into a tiny false torque which would fill an auto-scaled graph.
+    const extra=support==='spring'?1/spring:0;
+    for(const s of segments){
+      const weighted=segments.reduce((sum,u)=>sum+(s.Q-u.Q)*u.compliance,0);
+      s.T=support==='free'?s.Q:(weighted+s.Q*extra)/(C+extra);
+    }
+    const end=segments[segments.length-1];
+    const right=support==='free'?0:support==='fixed'?end.T-end.M:-phiFree/(C+extra);
+    const left=-segments[0].T;
     let phi=0,x=0,volume=0,energy=0,work=0;
     let critical=0,peakNode=0;
     const nodes=[{x,phi,applied:0}];
     for(const [i,s] of segments.entries()){
-      const T=s.Q+right;
+      const T=s.T;
       const delta=T*s.compliance;
       const tau=1000*T*(s.D/2)/s.J;
       const inner=1000*T*(s.d/2)/s.J;
